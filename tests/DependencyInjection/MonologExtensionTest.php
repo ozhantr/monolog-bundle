@@ -353,6 +353,17 @@ class MonologExtensionTest extends DependencyInjectionTestCase
         $this->assertDICConstructorArguments($handler, ['127.0.0.1', 514, 'USER', 'ERROR', true, 'php', SyslogUdpHandler::RFC5424]);
     }
 
+    public function testInsightOpsDefaultRegion(): void
+    {
+        $container = $this->getContainer([['handlers' => [
+            'default_region' => ['type' => 'insightops', 'token' => 'TOKEN'],
+            'custom_region' => ['type' => 'insightops', 'token' => 'TOKEN', 'region' => 'eu'],
+        ]]]);
+
+        $this->assertSame('us', $container->getDefinition('monolog.handler.default_region')->getArgument(1));
+        $this->assertSame('eu', $container->getDefinition('monolog.handler.custom_region')->getArgument(1));
+    }
+
     public function testRollbarHandlerCreatesNotifier()
     {
         $container = $this->getContainer([['handlers' => ['main' => ['type' => 'rollbar', 'token' => 'MY_TOKEN']]]]);
